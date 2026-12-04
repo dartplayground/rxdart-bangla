@@ -402,7 +402,8 @@ export const CONFIGS = {
   },
 };
 
-const PALETTE = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6', '#ef4444', '#84cc16'];
+// নরম, কম-স্যাচুরেটেড রঙ — চোখে আরাম
+const PALETTE = ['#5b84b8', '#c0707a', '#c4914a', '#4f9a7c', '#4b97a8', '#8c76bd', '#b86f55', '#7d9550'];
 const colorOf = (v) => {
   const s = String(Array.isArray(v) ? v.join('') : v).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 1) || String(v);
   let h = 0;

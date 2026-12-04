@@ -28,8 +28,20 @@ const LESSONS = [
   ['21-cheatsheet', 'চিট শিট: কোন operator কখন', 'অ্যাডভান্সড'],
 ];
 
-const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', fontFamily: 'Hind Siliguri, sans-serif' });
+function applyTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.getElementById('hl-light').disabled = dark;
+  document.getElementById('hl-dark').disabled = !dark;
+  mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', fontFamily: 'Hind Siliguri, sans-serif' });
+}
+applyTheme();
+document.getElementById('theme').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('rxbn-theme', next);
+  applyTheme();
+  render(); // mermaid ডায়াগ্রাম নতুন থিমে আঁকতে
+};
 
 const nav = document.getElementById('nav');
 const content = document.getElementById('content');

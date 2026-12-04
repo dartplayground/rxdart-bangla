@@ -7,7 +7,9 @@
   <meta name="description" content="বাংলায় RxDart শেখো — Future, Stream থেকে শুরু করে Subjects, operators, BLoC, testing পর্যন্ত, ইন্টারঅ্যাক্টিভ marble diagram সহ।">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('rxbn-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+  <link rel="stylesheet" id="hl-light" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" id="hl-dark" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark-dimmed.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/dart.min.js"></script>
@@ -17,6 +19,7 @@
   <header>
     <button id="menu" aria-label="মেনু">☰</button>
     <a href="#00-intro" class="brand"><span class="logo">⇶</span> RxDart <b>বাংলায়</b></a>
+    <button id="theme" aria-label="থিম বদলাও">◐ থিম</button>
     <a class="gh" href="https://github.com/dartplayground/rxdart-bangla" target="_blank" rel="noopener">GitHub</a>
   </header>
   <aside>
