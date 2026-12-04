@@ -25,7 +25,16 @@ const LESSONS = [
   ['18-memory', 'Subscription ম্যানেজমেন্ট ও Memory leak', 'অ্যাডভান্সড'],
   ['19-testing', 'Stream টেস্ট করা', 'অ্যাডভান্সড'],
   ['20-advanced', 'Custom Operator ও Backpressure', 'অ্যাডভান্সড'],
-  ['21-cheatsheet', 'চিট শিট: কোন operator কখন', 'অ্যাডভান্সড'],
+  ['21-internals', 'ভেতরের রহস্য: Event loop ও নিজের operator', 'প্রো লেভেল 🏆'],
+  ['22-architecture', 'Reactive আর্কিটেকচার ও Offline-first', 'প্রো লেভেল 🏆'],
+  ['23-pagination', 'প্রজেক্ট: Infinite scroll', 'প্রো লেভেল 🏆'],
+  ['24-realtime', 'Real-time: WebSocket, Polling', 'প্রো লেভেল 🏆'],
+  ['25-state-patterns', 'Undo/Redo, Optimistic update, Form', 'প্রো লেভেল 🏆'],
+  ['26-bloc-riverpod', 'RxDart + flutter_bloc + Riverpod', 'প্রো লেভেল 🏆'],
+  ['27-isolates', 'Isolate ও Stream', 'প্রো লেভেল 🏆'],
+  ['28-performance', 'ডিবাগিং ও পারফরম্যান্স', 'প্রো লেভেল 🏆'],
+  ['29-interview', 'প্রো চ্যালেঞ্জ: ইন্টারভিউ প্রশ্ন', 'প্রো লেভেল 🏆'],
+  ['30-cheatsheet', 'চিট শিট: কোন operator কখন', 'প্রো লেভেল 🏆'],
 ];
 
 function applyTheme() {

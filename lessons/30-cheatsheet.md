@@ -1,6 +1,6 @@
 # চিট শিট: কোন operator কখন
 
-অভিনন্দন! 🎉 তুমি শূন্য থেকে অ্যাডভান্সড পর্যন্ত RxDart-এর সব গুরুত্বপূর্ণ বিষয় শেষ করেছ। এই পেজটা বুকমার্ক করে রাখো।
+অভিনন্দন! 🎉 তুমি শূন্য থেকে প্রো লেভেল পর্যন্ত RxDart-এর সব গুরুত্বপূর্ণ বিষয় শেষ করেছ। এই পেজটা বুকমার্ক করে রাখো।
 
 ## "আমি চাই..." → operator
 
@@ -29,6 +29,24 @@
 | ইভেন্ট জমিয়ে batch | `bufferCount`, `bufferTime` |
 | আগের আর এখনের মান | `pairwise` |
 | ডিবাগ লগ | `doOnData`, `doOnError` |
+
+## প্রো রেসিপি
+
+| সমস্যা | রেসিপি | লেসন |
+|---|---|---|
+| লাইভ সার্চ | `debounceTime` → `distinct` → `switchMap` | ১৭ |
+| Infinite scroll | actions → `exhaustMap` → `scan(reducer)` | ২৩ |
+| Offline-first | UI দেখে DB `watch()`, network শুধু DB লেখে | ২২ |
+| Cache তারপর network | `Rx.concat([cache, network])` | ২২ |
+| WebSocket reconnect | `Rx.retryWhen` + exponential backoff + `share` | ২৪ |
+| Lifecycle-সচেতন polling | lifecycle → `switchMap(periodic / empty)` | ২৪ |
+| Typing indicator | `merge(throttle→true, debounce→false)` | ২৪ |
+| Undo/redo | immutable state + `scan` | ২৫ |
+| Optimistic update | `startWith(optimistic)` + `onErrorResume(rollback)` | ২৫ |
+| Async form validation | `debounceTime` + `switchMap` + `startWith('checking')` | ২৫ |
+| flutter_bloc concurrency | `droppable`=exhaustMap, `restartable`=switchMap | ২৬ |
+| ভারী পার্সিং | `asyncMap(Isolate.run)` | ২৭ |
+| অপ্রয়োজনীয় rebuild | `map(select).distinct()` + record/Equatable | ২৮ |
 
 ## Subject বাছাই
 

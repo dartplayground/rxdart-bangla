@@ -6,8 +6,8 @@
 
 ## ফিচার
 
-- ২২টি লেসন, শূন্য থেকে অ্যাডভান্সড
-- ৫০+ ইন্টারঅ্যাক্টিভ marble diagram playground — বাটনে ক্লিক করে নিজে ইভেন্ট পাঠাও
+- ৩১টি লেসন, শূন্য থেকে প্রো লেভেল (event loop, offline-first, pagination, real-time, isolate, flutter_bloc/Riverpod, ইন্টারভিউ প্রস্তুতি)
+- ৫৫+ ইন্টারঅ্যাক্টিভ marble diagram playground — বাটনে ক্লিক করে নিজে ইভেন্ট পাঠাও
 - Mermaid ডায়াগ্রাম, কুইজ, কপি-যোগ্য Dart কোড
 
 ## লোকালি চালানো

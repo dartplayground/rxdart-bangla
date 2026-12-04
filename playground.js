@@ -8,7 +8,7 @@ const {
   race, forkJoin, defer, throwError, map, filter, scan, mergeMap, switchMap, concatMap, exhaustMap,
   distinctUntilChanged, distinct, take, skip, takeUntil, takeWhile, skipUntil, debounceTime,
   throttleTime, sampleTime, delay, withLatestFrom, startWith, bufferCount, bufferTime, pairwise,
-  buffer, catchError, retry, timeInterval, share, shareReplay, from,
+  buffer, catchError, retry, timeInterval, share, shareReplay, EMPTY, NEVER,
 } = rx;
 
 const NUMS = { name: 'source', values: [1, 2, 3, 4, 5] };
@@ -382,6 +382,91 @@ export const CONFIGS = {
     ui: (v) => `<div class="phone"><div class="phone-bar">Counter App</div><div class="phone-body">Text('$count')<div class="big">${v}</div></div></div>`,
     auto: [[600, 0, '+1'], [1300, 0, '+1'], [2000, 0, '+1'], [3000, 1, '-1'], [4000, 0, '+1']],
     dur: 15000,
+  },
+  cacheNetwork: {
+    title: 'Cache তারপর Network',
+    op: () => concat(timer(200).pipe(map(() => '💾 cache')), timer(1800).pipe(map(() => '🌐 fresh'))),
+    label: 'Rx.concat([repo.cached(), repo.fetchAndSave()])',
+    outputs: [{ name: 'UI' }],
+    ui: (v) => (String(v).includes('cache') ? '💾 পুরনো ডেটা দেখাচ্ছে (তাৎক্ষণিক)…' : '🌐 নতুন ডেটা দিয়ে আপডেট ✓'),
+  },
+  pagination: {
+    title: 'Infinite scroll (exhaustMap + scan)',
+    lanes: [{ name: 'scrollEnd', values: ['⬇'] }, { name: 'refresh', values: ['⟳'] }],
+    op: ([more, refresh]) => merge(more.pipe(map(() => 'more')), refresh.pipe(map(() => 'refresh')))
+      .pipe(
+        startWith('refresh'),
+        exhaustMap((a) => timer(800).pipe(map(() => a))),
+        scan((page, a) => (a === 'refresh' ? 1 : page + 1), 0),
+        map((p) => `p${p}`),
+      ),
+    label: "actions.exhaustMap((a) => api.page(a)).scan((st, page, _) => ..., [])",
+    outputs: [{ name: 'pages' }],
+    ui: (v) => `লোড হয়েছে: <b>${Number(v.slice(1)) * 10}</b> টা আইটেম (${v.slice(1)} পেজ)`,
+    auto: [[1500, 0, '⬇'], [1700, 0, '⬇'], [1900, 0, '⬇'], [3500, 0, '⬇'], [5500, 1, '⟳'], [7200, 0, '⬇']],
+    dur: 12000,
+  },
+  polling: {
+    title: 'Polling — অ্যাপ background-এ গেলে থামে',
+    lanes: [{ name: 'lifecycle', values: ['resumed', 'paused'] }],
+    op: ([s]) => s.pipe(
+      startWith('resumed'),
+      distinctUntilChanged(),
+      switchMap((st) => (st === 'resumed' ? timer(0, 1000).pipe(map((i) => `#${i + 1}`)) : EMPTY)),
+    ),
+    label: 'lifecycle\$.switchMap((s) => s == resumed ? Stream.periodic(1s) : Stream.empty())',
+    outputs: [{ name: 'API poll' }],
+    auto: [[3300, 0, 'paused'], [6200, 0, 'resumed']],
+  },
+  reconnect: {
+    title: 'WebSocket reconnect (exponential backoff)',
+    op: () => {
+      let attempt = 0;
+      return defer(() => {
+        attempt++;
+        return concat(
+          of(`🔌${attempt}`),
+          interval(500).pipe(take(2), map((i) => `m${i + 1}`)),
+          attempt < 3 ? timer(300).pipe(mergeMap(() => throwError(() => new Error('connection lost')))) : NEVER,
+        );
+      }).pipe(retry({ count: 5, delay: (e, n) => timer(500 * 2 ** (n - 1)) }));
+    },
+    label: 'Rx.retryWhen(connect, (e, s) => Rx.timer(null, backoff(attempt++)))',
+    outputs: [{ name: 'messages' }],
+    dur: 12000,
+  },
+  undo: {
+    title: 'Undo / Redo (scan দিয়ে history)',
+    lanes: [{ name: 'action', values: ['+1', '+5', 'undo', 'redo'] }],
+    op: ([s]) => s.pipe(
+      scan((h, a) => {
+        if (a === 'undo') return h.past.length ? { past: h.past.slice(0, -1), now: h.past.at(-1), future: [h.now, ...h.future] } : h;
+        if (a === 'redo') return h.future.length ? { past: [...h.past, h.now], now: h.future[0], future: h.future.slice(1) } : h;
+        return { past: [...h.past, h.now], now: h.now + Number(a), future: [] };
+      }, { past: [], now: 0, future: [] }),
+      map((h) => h.now),
+      startWith(0),
+    ),
+    label: '.scan<History>((h, action, _) => h.apply(action), History.initial())',
+    outputs: [{ name: 'state' }],
+    ui: (v) => `বর্তমান মান: <b>${v}</b>`,
+    auto: [[500, 0, '+1'], [1200, 0, '+5'], [1900, 0, '+1'], [2800, 0, 'undo'], [3500, 0, 'undo'], [4500, 0, 'redo'], [5500, 0, '+5'], [6300, 0, 'redo']],
+  },
+  optimistic: {
+    title: 'Optimistic update + rollback',
+    lanes: [{ name: 'like tap', values: ['❤'] }],
+    op: ([s]) => {
+      const events$ = s.pipe(
+        mergeMap((_, i) => concat(of('+1'), timer(1000).pipe(map(() => (i % 2 ? '↩-1' : '✓'))))),
+        share(),
+      );
+      const count$ = events$.pipe(scan((c, e) => c + (e === '+1' ? 1 : e === '↩-1' ? -1 : 0), 0));
+      return [events$, count$];
+    },
+    label: 'tap → সাথে সাথে +1 দেখাও → server ব্যর্থ হলে -1 (rollback)',
+    outputs: [{ name: 'events' }, { name: 'likes' }],
+    ui: (v) => `❤ লাইক: <b>${v}</b>`,
+    auto: [[500, 0, '❤'], [2500, 0, '❤'], [4500, 0, '❤'], [6500, 0, '❤']],
   },
   search: {
     title: 'লাইভ সার্চ (debounce + distinct + switchMap)',
